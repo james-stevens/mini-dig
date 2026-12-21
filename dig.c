@@ -6,6 +6,8 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <strings.h>
 #include <unistd.h>
 #include <signal.h>
 #include <time.h>
@@ -27,21 +29,19 @@
 enum {
     STATE_OK,
     STATE_WARNING,
-    STATE_CRITICAL,
-    STATE_UNKNOWN,
-    STATE_DEPENDENT
+    STATE_CRITICAL
 };
 
 
-int rdflag = 0;
-int interupt = 0;
-void sig(int s) { log_message(MSG_NORMAL,"Signal %d\n",s); interupt=s; }
+static int rdflag = 0;
+static int interupt = 0;
+static void sig(int s) { log_message(MSG_NORMAL,"Signal %d\n",s); interupt=s; }
 
 #define MAX_BUFFER_SIZE		65535
 
-int edns_buf = 0,with_dnssec = 0;
+static int edns_buf = 0,with_dnssec = 0;
 
-unsigned char * make_query(struct rrhdr_st * qry,unsigned char * packet, unsigned char * UNUSED(end))
+static unsigned char * make_query(struct rrhdr_st * qry,unsigned char * packet, unsigned char * UNUSED(end))
 {
 int len;
 unsigned char * p = packet;
@@ -65,16 +65,6 @@ unsigned char * p = packet;
 	ed.return_buffer_size = edns_buf;
 	if (with_dnssec) ed.flags |= DNS_SEC_FLAG;
 
-	/*
-	// cookie
-	ed.payload_len = 12;
-	unsigned char *x = ed.payload;
-	PUTSHORT(10,x);
-	PUTSHORT(8,x);
-	PUTLONG((uint32_t)rand(),x);
-	PUTLONG((uint32_t)rand(),x);
-	*/
-
 	add_edns(packet,&p,&ed);
 
 	return p;
@@ -82,7 +72,7 @@ unsigned char * p = packet;
 
 
 
-int have_correct_answer(unsigned int type, unsigned char * packet,unsigned char *end)
+static int have_correct_answer(unsigned int type, unsigned char * packet,unsigned char *end)
 {
 int loop;
 unsigned char *p = packet;
@@ -105,7 +95,7 @@ struct rrhdr_st rr;
 
 
 
-void addr_from_string(struct net_addr_st *ni,char * in_addr)
+static void addr_from_string(struct net_addr_st *ni,char * in_addr)
 {
 char addr[INET6_ADDRSTRLEN+1];
 
@@ -131,7 +121,7 @@ END:
 
 
 
-int get_addr_from_resolv_conf(struct net_addr_st *ni)
+static int get_addr_from_resolv_conf(struct net_addr_st *ni)
 {
 char line[200];
 
@@ -152,7 +142,7 @@ char line[200];
 }
 
 
-void usage(char * err)
+static void usage(char * err)
 {
 	if (err) { puts(err); puts(""); }
 	puts("Usage: dig <opts> <name>...");
@@ -200,7 +190,6 @@ struct in6_addr ip6_any = IN6ADDR_ANY_INIT;
 	sigaction(SIGTERM,&sa,NULL);
 
 	memset(&qry,0,sizeof(struct rrhdr_st));
-	memset(&from_addr,0,sizeof(struct net_addr_st));
 	memset(&from_addr,0,sizeof(struct net_addr_st));
 
 	qry.type = RR_A;
