@@ -31,6 +31,9 @@ depends.include:
 strip:
 	strip -p $(TARGET)
 
+test: $(TARGET)
+	sh tests/run_tests.sh
+
 clean:
 	rm -f $(OBJS) $(TARGET) depends depends.include .depends.*
 

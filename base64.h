@@ -7,7 +7,6 @@
 #ifndef _BASE_64_INCLUDE_
 #define _BASE_64_INCLUDE_
 
-extern int base64decode(char * source, unsigned char * dest);
 extern void base64encode(unsigned char * source, int srclen, char * dest);
 
 #endif // _BASE_64_INCLUDE_

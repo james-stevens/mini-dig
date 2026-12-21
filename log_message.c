@@ -22,14 +22,16 @@ static char log_file[PATH_MAX] = {0};
 static FILE * logfp = NULL;
 
 
-// #undef log_message
-
 static int facility = LOG_LOCAL5;
 loglvl_t reporting_level = 0;
 static char application[1024];
 
 
-void set_facility(int f) { facility = f; }
+static void log_exit(int ret)
+{
+	if (logfp) fclose(logfp);
+	exit(ret);
+}
 
 
 void init_log(char * argv0,loglvl_t level)
@@ -44,7 +46,6 @@ char *prog,*cp;
 	if (argv0) {
 		prog = argv0;
 		if ((cp=strrchr(prog,'/'))!=NULL) prog=cp+1;
-		// syslog(facility|LOG_INFO,"change program to '%s'",prog);
 
 		if (prog[0]=='_') strcat(application,prog); else STRNCPY(application,prog,sizeof(application));
 		application[sizeof(application)-1] = 0;
@@ -60,14 +61,6 @@ char *prog,*cp;
 
 	if (reporting_level&MSG_SYSLOG) openlog(application,LOG_PID|LOG_NDELAY,facility);
 }
-
-
-void set_log_file(char * file)
-{
-	STRCPY(log_file,file);
-}
-
-
 
 
 
@@ -132,24 +125,6 @@ int priority = 0;
 		if (!logfp) logfp = fopen(log_file,"a+");
 		fwrite(msgbuf,len,1,logfp);
 		}
-}
-
-
-void log_exit(int ret)
-{
-	if (logfp) fclose(logfp);
-	exit(ret);
-}
-
-
-void error_exit(int test,char * error_msg)
-{
-	log_message(MSG_DEBUG,"%s has test code %d\n",error_msg,test);
-	if (test)
-	    {
-	    log_message(MSG_NORMAL,"FATAL: '%s' returned %d (%s)\n",error_msg,test,ERRMSG);
-	    log_exit(1);
-	    }
 }
 
 

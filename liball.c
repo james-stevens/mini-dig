@@ -1,20 +1,16 @@
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/types.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <ctype.h>
-#include <fcntl.h>
 #include <netdb.h>
 
 #include "log_message.h"
 #include "liball.h"
-#include "base64.h"
-#include "mush.h"
 
 
-uint8_t hexchar(char ch)
+static uint8_t hexchar(char ch)
 {
     if (ch>='a') ch = toupper(ch);
     if (ch > '9') return (ch - 'A' + 10); else return ch - '0';
@@ -44,9 +40,6 @@ static char ip6[INET6_ADDRSTRLEN+10];
 
 void * eolncpy(const char * file,const int line, char * dst, char * src,int size_of)
 {
-
-    // logmsg(MSG_DEBUG_HIGH,"%s[%d]: Copying '%s', %d bytes -> %08X\n",file,line,src,size_of,dst);
-
     if (!src) { dst[0]=0; return dst; }
     int len = strlen(src);
     if (!len) { dst[0]=0; return dst; }
@@ -73,7 +66,6 @@ struct in_addr ad;
     ad.s_addr = addr;
     return inet_ntoa(ad);
 }
-
 
 
 
@@ -109,7 +101,6 @@ int d=0,c=0;
 
 
 
-
 void mksin6(struct sockaddr_in6 *sin,struct in6_addr *addr, word_t port)
 {
     memset(sin,0,sizeof(struct sockaddr_in6));
@@ -117,16 +108,6 @@ void mksin6(struct sockaddr_in6 *sin,struct in6_addr *addr, word_t port)
     sin->sin6_port = htons(port);
     MEMCPY(&sin->sin6_addr,addr,sizeof(struct in6_addr));
 }
-
-int set_blocking(int fd,int blocking)
-{
-int flags = fcntl(fd, F_GETFL);
-
-    if (blocking) flags &= ~O_NONBLOCK; else flags |= O_NONBLOCK;
-    return fcntl(fd,F_SETFL,flags);
-}
-
-
 
 
 
@@ -146,4 +127,3 @@ struct hostent *hp;
     memmove(&ad.sin_addr, hp->h_addr, hp->h_length);
     return ad.sin_addr.s_addr;
 }
-

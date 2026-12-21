@@ -6,12 +6,11 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <unistd.h>
+#include <string.h>
+#include <strings.h>
 #include <ctype.h>
 #include <time.h>
 #include <arpa/nameser.h>
-#include <sys/types.h>
-#include <sys/socket.h>
 #include <arpa/inet.h>
 
 
@@ -24,9 +23,11 @@
 
 static char * prefix_tag = "]]";
 
+static char * rr_to_text(rr_type_t type,byte_t *packet,byte_t *pos,int rr_len,char * output);
 
 
-char * rr_names[] = {
+
+static char * rr_names[] = {
 	"INVALID","A","NS","MD","MF","CNAME","SOA","MB","MG","MR","NULL","WKS","PTR",
 	"HINFO","MINFO","MX","TXT","RP","AFSDB","X25","ISDN","RT","NSAP","NSAP_PTR",
 	"SIG","KEY","PX","GPOS","AAAA","LOC","NXT","EID","NIMLOC","SRV","ATMA","NAPTR",
@@ -41,7 +42,7 @@ int valid_chars_need_set_up = 1;
 
 
 
-int all_numeric(char * name)
+static int all_numeric(char * name)
 {
 char * cp;
 
@@ -112,7 +113,7 @@ static char buf[100];
 
 
 
-char * class_by_id(int id)
+static char * class_by_id(int id)
 {
 static char buf[10];
 
@@ -169,7 +170,7 @@ byte_t * extra = (byte_t *) ":!@+%-./_*#$",*cp;
 
 
 
-byte_t * display_rrs(byte_t * packet, byte_t * end,byte_t * pos,char * log,char * log_long,int num,int like_bind)
+static byte_t * display_rrs(byte_t * packet, byte_t * end,byte_t * pos,char * log,char * log_long,int num,int like_bind)
 {
 byte_t *p = pos;
 struct rrhdr_st rr;
@@ -205,7 +206,7 @@ struct rrhdr_st rr;
 
 
 
-char * rcode_to_text(int rcode)
+static char * rcode_to_text(int rcode)
 {
 	switch(rcode) {
 		case 0 : return "NOERROR"; break;
@@ -221,7 +222,7 @@ char * rcode_to_text(int rcode)
 
 
 
-char * op_to_text(int op)
+static char * op_to_text(int op)
 {
 	switch(op) {
 		case 0 : return "QUERY"; break;
@@ -290,7 +291,7 @@ END:
 
 
 
-byte_t * read_soa(byte_t * packet,byte_t * pos,byte_t * end,struct soa_st *soa)
+static byte_t * read_soa(byte_t * packet,byte_t * pos,byte_t * end,struct soa_st *soa)
 {
 byte_t *p = pos;
 
@@ -391,7 +392,7 @@ char * cp;
 
 
 
-char * rr_to_hex(byte_t UNUSED(type),byte_t *UNUSED(packet),byte_t *pos,int rr_len,char * output)
+static char * rr_to_hex(byte_t UNUSED(type),byte_t *UNUSED(packet),byte_t *pos,int rr_len,char * output)
 {
 int loop;
 char * x = output;
@@ -404,7 +405,7 @@ char * x = output;
 
 
 
-char * rr_to_text(rr_type_t type,byte_t *packet,byte_t *pos,int rr_len,char * output)
+static char * rr_to_text(rr_type_t type,byte_t *packet,byte_t *pos,int rr_len,char * output)
 {
 byte_t *end = pos + rr_len;
 int len = rr_len,loop;
@@ -542,46 +543,4 @@ struct tm *stm;
 		}
 
 	return x;
-}
-
-
-
-
-
-int get_name_len(byte_t * name, byte_t * end)
-{
-byte_t * p,*nxt;
-
-	p = name;
-	while(p<end)
-		{
-		if ((*p&0xc0)==0xc0) { p += 2; break; }
-		else
-			if (*p&0xc0) return -1;
-		else
-			nxt = p+*p+1;
-		if (nxt <= end) p = nxt; else return -1;
-		if (!*p) { p++; break; }
-		}
-	if ((p-name) > DNS_HOSTLEN) return -1;
-	return (p - name);
-}
-
-
-int serial_higher(unsigned long long old, unsigned long long new)
-{
-	if (old==new) return 0;
-	if (new > old) return 1;
-
-	if ((new < old) && (new < (old - (old / 10)))) return 1;
-
-	return 0;
-}
-
-
-int class_by_name(char * class)
-{
-	if (strcasecmp(class,"CHAOS")==0) return CLASS_CHAOS;
-	if (strcasecmp(class,"IN")==0) return CLASS_IN;
-	return CLASS_INVALID;
 }

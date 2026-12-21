@@ -4,7 +4,7 @@
 *                                                                *
 *****************************************************************/
 
-#include <stdio.h>
+#include <string.h>
 #include <arpa/nameser.h>
 
 #include "log_message.h"
@@ -59,15 +59,6 @@ unsigned char *p = packet;
 		}
 
 	return 0;
-}
-
-
-
-void display_edns(struct edns_data * edns)
-{
-	if (!edns) return;
-	log_message(MSG_NORMAL,"EDNS.return_buffer_size = %d\n",edns->return_buffer_size);
-	log_message(MSG_NORMAL,"EDNS.flags = %08X\n",edns->flags);
 }
 
 

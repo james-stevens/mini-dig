@@ -5,10 +5,8 @@
 *****************************************************************/
 
 
-#include <stdio.h>
 #include <string.h>
 #include <ctype.h>
-#include <arpa/nameser_compat.h>
 #include <arpa/nameser.h>
 
 #include "mush.h"
@@ -76,7 +74,7 @@ unsigned char *len;
 
 
 
-unsigned char * demush_name_sub(unsigned char * data,unsigned char * end,unsigned char * pos,char * output,char extra)
+static unsigned char * demush_name_sub(unsigned char * data,unsigned char * end,unsigned char * pos,char * output,char extra)
 {
 int one_jump=0;
 int loop;
