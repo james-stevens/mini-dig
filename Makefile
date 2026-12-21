@@ -28,6 +28,9 @@ depends.include:
 -include depends
 -include depends.include
 
+strip:
+	strip -p $(TARGET)
+
 clean:
 	rm -f $(OBJS) $(TARGET) depends depends.include .depends.*
 
